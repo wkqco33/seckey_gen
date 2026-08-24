@@ -1,0 +1,42 @@
+version: '3'
+
+vars:
+  APP_NAME: seckey-gen
+
+tasks:
+  default:
+    desc: 포매팅, 테스트, 빌드 실행
+    deps: [clean, fmt, test, build]
+
+  fmt:
+    desc: 소스 코드 포매팅
+    cmds:
+      - echo "Formatting code..."
+      - go fmt ./...
+
+  build:
+    desc: 실행 파일 빌드
+    cmds:
+      - echo "Building {{.APP_NAME}}..."
+      - go build -o '{{.APP_NAME}}' main.go
+      - echo "Build complete. Executable {{.APP_NAME}}"
+
+  test:
+    desc: 테스트 실행
+    cmds:
+      - echo "Running tests..."
+      - go test -v ./...
+
+  clean:
+    desc: 실행 파일 및 캐시 정리
+    cmds:
+      - echo "Cleaning up..."
+      - go clean
+      - rm -f '{{.APP_NAME}}'
+      - echo "Clean complete."
+
+  run:
+    desc: 빌드 후 실행
+    deps: [build]
+    cmds:
+      - ./'{{.APP_NAME}}'

@@ -9,7 +9,7 @@ import (
 
 	"github.com/atotto/clipboard"
 	"github.com/fatih/color"
-	"github.com/spf13/cobra"
+	"github.com/wkqco33/wcli"
 )
 
 var (
@@ -31,10 +31,10 @@ var (
 	bold    = color.New(color.Bold).SprintFunc()
 )
 
-var rootCmd = &cobra.Command{
+var rootCmd = &wcli.Command{
 	Use:   "seckey-gen",
 	Short: "A CLI utility to generate secure secret keys",
-	Run: func(cmd *cobra.Command, args []string) {
+	Run: func(ctx *wcli.Context) error {
 		chars := defaultCharset
 		if charset != "" {
 			chars = charset
@@ -42,8 +42,7 @@ var rootCmd = &cobra.Command{
 
 		key, err := generateRandomString(length, chars)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "%s %v\n", color.RedString("Error:"), err)
-			os.Exit(1)
+			return fmt.Errorf("failed to generate key: %w", err)
 		}
 
 		displayKey := key
@@ -66,21 +65,22 @@ var rootCmd = &cobra.Command{
 			label = magenta("🔗") + " " + yellow("Encoded:")
 		}
 		fmt.Printf("%s %s\n", label, bold(cyan(displayKey)))
+		return nil
 	},
 }
 
 func Execute() {
-	err := rootCmd.Execute()
-	if err != nil {
+	if err := rootCmd.Execute(os.Args[1:]); err != nil {
 		os.Exit(1)
 	}
 }
 
 func init() {
-	rootCmd.Flags().IntVarP(&length, "length", "l", 32, "Length of the generated key")
-	rootCmd.Flags().StringVarP(&charset, "charset", "c", "", "Custom character set to use for generation")
-	rootCmd.Flags().BoolVarP(&urlEncode, "url-encode", "u", false, "URL encode the generated key")
-	rootCmd.Flags().BoolVarP(&copyToClipboard, "copy", "C", false, "Copy the generated key to clipboard")
+	flags := rootCmd.Flags()
+	flags.IntVar(&length, "length", "l", 32, "Length of the generated key")
+	flags.StringVar(&charset, "charset", "c", "", "Custom character set to use for generation")
+	flags.BoolVar(&urlEncode, "url-encode", "u", false, "URL encode the generated key")
+	flags.BoolVar(&copyToClipboard, "copy", "C", false, "Copy the generated key to clipboard")
 }
 
 func generateRandomString(length int, charset string) (string, error) {
