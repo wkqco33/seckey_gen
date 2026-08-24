@@ -25,22 +25,35 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.24'
-      
+
       - name: Build
         run: |
-          REPO_NAME=$(basename ${{ github.repository }})
-          OUTPUT_NAME="${REPO_NAME}-${{ matrix.goos }}-${{ matrix.goarch }}"
+          BIN_NAME="scgen"
+          ARCHIVE_NAME="${BIN_NAME}_${{ matrix.goos }}_${{ matrix.goarch }}"
+          OUTPUT_NAME="${BIN_NAME}"
           if [ "${{ matrix.goos }}" = "windows" ]; then
             OUTPUT_NAME="${OUTPUT_NAME}.exe"
           fi
 
           GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} go build -ldflags="-s -w" -o "$OUTPUT_NAME" main.go
-          echo "OUTPUT_NAME=$OUTPUT_NAME" >> $GITHUB_ENV
+
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            zip "${ARCHIVE_NAME}.zip" "$OUTPUT_NAME"
+            ASSET="${ARCHIVE_NAME}.zip"
+          else
+            tar -czf "${ARCHIVE_NAME}.tar.gz" "$OUTPUT_NAME"
+            ASSET="${ARCHIVE_NAME}.tar.gz"
+          fi
+
+          sha256sum "$ASSET" > "${ASSET}.sha256"
+          echo "ASSET=$ASSET" >> $GITHUB_ENV
 
       - name: Create Release and Upload Asset
         uses: softprops/action-gh-release@v1
         with:
-          files: ${{ env.OUTPUT_NAME }}
+          files: |
+            ${{ env.ASSET }}
+            ${{ env.ASSET }}.sha256
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

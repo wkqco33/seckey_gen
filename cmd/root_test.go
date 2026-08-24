@@ -74,7 +74,6 @@ func TestGenerateRandomString(t *testing.T) {
 }
 
 func TestGenerateRandomStringUniqueness(t *testing.T) {
-	// Generate two strings and ensure they are different
 	str1, err := generateRandomString(32, defaultCharset)
 	if err != nil {
 		t.Fatalf("Failed to generate first string: %v", err)
@@ -87,5 +86,35 @@ func TestGenerateRandomStringUniqueness(t *testing.T) {
 
 	if str1 == str2 {
 		t.Errorf("Generated strings are not unique: %s == %s", str1, str2)
+	}
+}
+
+func TestGenerateRandomStringDistribution(t *testing.T) {
+	// rejection sampling이 편향을 만들지 않는지 카이제곱 검정으로 확인한다.
+	cs := "ab"
+	const n = 20000
+	result, err := generateRandomString(n, cs)
+	if err != nil {
+		t.Fatalf("Failed to generate: %v", err)
+	}
+
+	countA := strings.Count(result, "a")
+	countB := n - countA
+	expected := float64(n) / 2
+	chi := float64(countA-countB) * float64(countA-countB) / expected
+
+	// 자유도 1, 유의수준 0.001의 임계값 10.83
+	if chi > 10.83 {
+		t.Errorf("Distribution is biased: a=%d b=%d chi=%.2f", countA, countB, chi)
+	}
+}
+
+func TestGenerateRandomStringSingleChar(t *testing.T) {
+	result, err := generateRandomString(8, "x")
+	if err != nil {
+		t.Fatalf("Failed to generate: %v", err)
+	}
+	if result != "xxxxxxxx" {
+		t.Errorf("Expected all 'x', got %q", result)
 	}
 }

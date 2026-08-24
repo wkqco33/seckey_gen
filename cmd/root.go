@@ -3,7 +3,6 @@ package cmd
 import (
 	"crypto/rand"
 	"fmt"
-	"math/big"
 	"net/url"
 	"os"
 
@@ -91,14 +90,28 @@ func generateRandomString(length int, charset string) (string, error) {
 		return "", fmt.Errorf("charset cannot be empty")
 	}
 
+	cs := []byte(charset)
+	csLen := len(cs)
+	// rejection sampling으로 편향 없이 균등 분포를 유지한다.
+	// 2^8을 charset 크기로 나눈 최대 배수만큼만 유효한 값으로 사용한다.
+	limit := 256 - (256 % csLen)
+
 	b := make([]byte, length)
-	max := big.NewInt(int64(len(charset)))
-	for i := range b {
-		n, err := rand.Int(rand.Reader, max)
-		if err != nil {
+	buf := make([]byte, length)
+	for i := 0; i < length; {
+		if _, err := rand.Read(buf); err != nil {
 			return "", err
 		}
-		b[i] = charset[n.Int64()]
+		for _, v := range buf {
+			if int(v) >= limit {
+				continue
+			}
+			b[i] = cs[v%byte(csLen)]
+			i++
+			if i == length {
+				break
+			}
+		}
 	}
 	return string(b), nil
 }

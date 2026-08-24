@@ -1,6 +1,6 @@
 {
   "description": "A CLI utility to generate secure secret keys",
   "author": "wkqco",
-  "homepage": "https://github.com/wkqco/seckey-gen",
+  "homepage": "https://github.com/wkqco33/seckey_gen",
   "bin_name": "scgen"
 }

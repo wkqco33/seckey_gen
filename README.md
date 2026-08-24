@@ -25,9 +25,9 @@ ppm install wkqco/seckey-gen
 시스템에 Go(1.24 이상 권장)가 설치되어 있어야 합니다.
 
 ```bash
-git clone https://github.com/wkqco/seckey-gen.git
+git clone https://github.com/wkqco33/seckey_gen.git
 cd seckey_gen
-make build
+task build
 # 생성된 바이너리를 PATH에 추가하거나 바로 사용
 ./seckey-gen
 ```
@@ -76,15 +76,15 @@ seckey-gen -l 40 -u -C
 | `-C` | `--copy` | 생성된 키를 클립보드에 즉시 복사 | `false` |
 | `-h` | `--help` | 도움말 출력 | - |
 
-## 🛠 개발 관리 (Makefile)
+## 🛠 개발 관리 (Taskfile)
 
-개발 및 유지보수를 위해 다음과 같은 `make` 명령어를 지원합니다.
+개발 및 유지보수를 위해 다음과 같은 `task` 명령어를 지원합니다.
 
-- `make build`: 프로젝트 빌드
-- `make test`: 단위 테스트 실행
-- `make fmt`: 코드 포매팅
-- `make clean`: 빌드 파일 정리
-- `make all`: 전체 프로세스(정리, 포매팅, 테스트, 빌드) 실행
+- `task build`: 프로젝트 빌드
+- `task test`: 단위 테스트 실행
+- `task fmt`: 코드 포매팅
+- `task clean`: 빌드 파일 정리
+- `task`: 전체 프로세스(정리, 포매팅, 테스트, 빌드) 실행
 
 ## ⚖️ 라이선스
 

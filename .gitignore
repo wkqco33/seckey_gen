@@ -1,0 +1,13 @@
+# 빌드 산출물
+/seckey-gen
+/scgen
+*.exe
+
+# 테스트 및 커버리지
+*.test
+*.out
+coverage.*
+
+# 로컬 설정
+.env
+*.local
