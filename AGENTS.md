@@ -1,45 +1,45 @@
-# seckey-gen 개발 가이드
+# seckey-gen Development Guide
 
-이 문서는 이 프로젝트에서 작업하는 모든 에이전트와 개발자가 따라야 할 개발 방식을 정의합니다.
+This document defines the development practices every agent and developer working in this project must
+follow.
 
-## 프로젝트 개요
+## Project Overview
 
-- **언어**: Go (1.24+)
-- **용도**: API 키/시크릿 키를 암호학적으로 안전하게 생성하는 CLI 유틸리티
-- **빌드 도구**: Taskfile (`task`)
-- **패키지 관리**: ppm (`ppm.json`)
+- **Language**: Go (1.24+)
+- **Purpose**: CLI utility that generates cryptographically secure API keys/secret keys
+- **Build tool**: Taskfile (`task`)
+- **Package manager**: ppm (`ppm.json`)
 
-## 개발 원칙
+## Development Principles
 
-- **데이터 중심, 성능 우선**: 불필요한 추상화나 레이어를 만들지 않는다. 단순한 함수형 구현을 선호한다.
-- **보안 최우선**: 난수 생성은 반드시 `crypto/rand`를 사용한다. `math/rand`는 절대 사용하지 않는다.
-- **균등 분포 유지**: 문자셋 매핑 시 rejection sampling을 사용해 편향을 제거한다.
-- **간결한 코드**: 장황한 주석, 에이전트의 독백, 불필요한 설명을 넣지 않는다. 주석은 "왜"를 설명할 때만 작성한다.
+- **Security first**: Randomness must come from `crypto/rand`. Never use `math/rand`.
+- **Keep the distribution uniform**: Use rejection sampling when mapping onto the character set to remove bias.
+- **Concise code**: No verbose comments, agent monologue, or unnecessary explanation. Write comments only to explain "why".
 
-## TDD 방식
+## TDD Approach
 
-- 주요 기능을 추가/수정할 때는 **먼저 테스트를 작성**하고 구현한다.
-- 테스트는 `cmd/root_test.go`에 테이블 드리븐 방식으로 작성한다.
-- 테스트는 빠르고 독립적으로 실행되어야 한다. 네트워크나 외부 상태에 의존하지 않는다.
-- 난수 관련 로직은 통계적 검정(카이제곱 등)으로 균등성을 검증한다.
+- For major feature additions/changes, **write the test first**, then implement.
+- Tests live in `cmd/root_test.go` in table-driven style.
+- Tests must run fast and independently. Do not depend on the network or external state.
+- Verify uniformity of randomness logic with a statistical test (chi-square, etc.).
 
-## 명령어
+## Commands
 
 ```bash
 task fmt     # go fmt ./...
 task test    # go test -v ./...
 task build   # go build -o seckey-gen main.go
-task clean   # 빌드 산출물 정리
-task         # clean + fmt + test + build 전체 실행
+task clean   # remove build artifacts
+task         # run clean + fmt + test + build
 ```
 
-## 커밋 규칙
+## Commit Rules
 
-- 커밋 메시지는 간결하게 작성한다. (예: `feat:`, `fix:`, `chore:`, `docs:`)
-- 빌드 산출물(`seckey-gen`, `scgen`)은 커밋하지 않는다. `.gitignore`에 포함되어 있다.
-- 시크릿 키, 토큰, 개인정보는 절대 커밋하지 않는다.
+- Write concise commit messages with an English Conventional Commits prefix plus a Korean summary (e.g. `feat(cli): ...`).
+- Do not commit build artifacts (`seckey-gen`, `scgen`). They are in `.gitignore`.
+- Never commit secret keys, tokens, or personal data.
 
-## 릴리스
+## Release
 
-- 태그(`v*`)를 푸시하면 GitHub Actions가 플랫폼별 바이너리를 빌드하고 ppm 릴리스를 생성한다.
-- 릴리스 자산은 `{bin_name}_{os}_{arch}.tar.gz` + `.sha256` 형식을 따른다.
+- Pushing a tag (`v*`) makes GitHub Actions build platform-specific binaries and create a ppm release.
+- Release assets follow the `{bin_name}_{os}_{arch}.tar.gz` + `.sha256` format.
